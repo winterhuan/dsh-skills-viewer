@@ -7,7 +7,9 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const artifacts = resolve(root, '.artifacts')
 const output = resolve(root, 'plugin')
 mkdirSync(artifacts, { recursive: true })
-execFileSync('pnpm', ['--filter', '@winterhuan/dsh-skill-viewer', 'pack', '--pack-destination', artifacts], {
+const pnpm = process.env.npm_execpath
+const args = ['--filter', '@winterhuan/dsh-skill-viewer', 'pack', '--pack-destination', artifacts]
+execFileSync(pnpm ? process.execPath : 'pnpm', pnpm ? [pnpm, ...args] : args, {
   cwd: root, stdio: 'inherit',
 })
 const { default: manifest } = await import('../packages/winterhuan/skill-viewer/package.json', { with: { type: 'json' } })
