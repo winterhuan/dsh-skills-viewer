@@ -1,7 +1,9 @@
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore, { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
@@ -43,6 +45,14 @@ function observation(
     [Symbol.dispose]: () => {},
   })
   return lease()
+}
+
+function createLiveSession(ctx: Context, sessionId: SessionId, cwd: string) {
+  const log = checkSessionLog(sessionId, buildSessionHeader(sessionId, { cwd }), undefined, undefined, 'snapshot')
+  const session = ctx.sessions.prepare(new ArraySessionData(log), { mode: 'create' })
+  ctx.sessions.enter(session)
+  ctx.sessions.announce(session)
+  return session
 }
 
 async function context(): Promise<Context> {
@@ -140,7 +150,7 @@ describe('SkillViewerCatalog listDetails', () => {
   it('uses a live Agent to address a preset-owned registry', async () => {
     const ctx = await context()
     const sessionId = SessionId('live-viewer')
-    const session = ctx.sessions.create(sessionId, { meta: { cwd: '/live/project' } })
+    const session = createLiveSession(ctx, sessionId, '/live/project')
     const agent = { id: sessionId, session, status: 'idle', ctx } as Agent
     ctx.agents.register(agent)
     ctx.provide('sessionQuery', {
@@ -165,7 +175,7 @@ describe('SkillViewerCatalog listDetails', () => {
   it('reads the global registry under a live Agent scope when no preset roster is composed', async () => {
     const ctx = await context()
     const sessionId = SessionId('live-noroster')
-    const session = ctx.sessions.create(sessionId, { meta: { cwd: '/live/project' } })
+    const session = createLiveSession(ctx, sessionId, '/live/project')
     const agent = { id: sessionId, session, status: 'idle', ctx } as Agent
     ctx.agents.register(agent)
     ctx.provide('sessionQuery', {

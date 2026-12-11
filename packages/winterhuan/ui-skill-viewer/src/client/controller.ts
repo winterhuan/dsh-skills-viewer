@@ -26,7 +26,6 @@ import type {
   SkillViewerReferenceValue,
 } from '@winterhuan/dsh-skill-viewer/types'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { rankByName } from '@deepseek-ai/dsh-client-ui-primitives'
 
 /** Minimal Remote face the controller drives (the generated namespace contribution). */
 export interface SkillViewerRemote {
@@ -152,6 +151,18 @@ interface BodyFetch {
  */
 function failureText(error: unknown): string | null {
   return error instanceof Error ? error.message : null
+}
+
+function rankByName<T extends { readonly name: string }>(items: readonly T[], query: string): T[] {
+  if (!query) return [...items]
+  const exact: T[] = [], prefix: T[] = [], contains: T[] = []
+  for (const item of items) {
+    const lower = item.name.toLowerCase()
+    if (lower === query) exact.push(item)
+    else if (lower.startsWith(query)) prefix.push(item)
+    else if (lower.includes(query)) contains.push(item)
+  }
+  return [...exact, ...prefix, ...contains]
 }
 
 /**

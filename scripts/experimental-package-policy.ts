@@ -1,4 +1,4 @@
-// Copied from deepseek-harness dsh-v0.2.2-rc.5; re-sync when the DSH dependency version changes.
+// Copied from deepseek-harness dsh-v0.2.3-alpha.4.
 /** Experimental package identities, publication policy, and npm names. */
 
 /**
@@ -7,8 +7,20 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
+  'packages/experimental/environment-local': '@deepseek-ai/dsh-environment-local',
+  'packages/experimental/environment-ssh-config': '@deepseek-ai/dsh-environment-ssh-config',
+  'packages/experimental/environment': '@deepseek-ai/dsh-environment',
+  'packages/experimental/environment-ssh': '@deepseek-ai/dsh-environment-ssh',
+  'packages/experimental/tool-environment': '@deepseek-ai/dsh-tool-environment',
   'packages/experimental/cua': '@deepseek-ai/dsh-cua',
   'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
+  'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
+  'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',
+  'packages/experimental/cua-windows': '@deepseek-ai/dsh-cua-windows',
+  'packages/experimental/timeline': '@deepseek-ai/dsh-timeline',
+  'packages/experimental/frame-forwarding': '@deepseek-ai/dsh-frame-forwarding',
+  'packages/experimental/client-ui-office-frame-forwarding': '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
+  'packages/experimental/office-frame-forwarding-bundle': '@deepseek-ai/dsh-office-frame-forwarding-bundle',
   'packages/experimental/tool-session-query': '@deepseek-ai/dsh-tool-session-query',
   'packages/experimental/session-title-all-prompts-llm': '@deepseek-ai/dsh-session-title-all-prompts-llm',
   'packages/experimental/tool-terminal': '@deepseek-ai/dsh-tool-terminal',
@@ -20,14 +32,28 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/hooks-codex': '@deepseek-ai/dsh-hooks-codex',
   'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
   'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
-  'packages/experimental/action-cards': '@deepseek-ai/dsh-action-cards',
-  'packages/experimental/client-ui-action-cards': '@deepseek-ai/dsh-client-ui-action-cards',
-  'packages/experimental/creation-recommendations': '@deepseek-ai/dsh-creation-recommendations',
-  'packages/experimental/client-ui-creation-recommendations': '@deepseek-ai/dsh-client-ui-creation-recommendations',
-  'packages/experimental/plugin-recommendations': '@deepseek-ai/dsh-plugin-recommendations',
-  'packages/experimental/client-ui-plugin-recommendations': '@deepseek-ai/dsh-client-ui-plugin-recommendations',
-  'packages/experimental/personalized-recommendations': '@deepseek-ai/dsh-personalized-recommendations',
+  'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
   'packages/experimental/deepseek-chat-import': '@deepseek-ai/dsh-deepseek-chat-import',
+  'packages/experimental/session-auto-resume': '@deepseek-ai/dsh-session-auto-resume',
+  'packages/experimental/im': '@deepseek-ai/dsh-im',
+  'packages/experimental/im-connector': '@deepseek-ai/dsh-im-connector',
+  'packages/experimental/im-connector-lark': '@deepseek-ai/dsh-im-connector-lark',
+  'packages/experimental/im-connector-qq': '@deepseek-ai/dsh-im-connector-qq',
+  'packages/experimental/client-ui-im-connector': '@deepseek-ai/dsh-client-ui-im-connector',
+  'packages/experimental/im-bundle': '@deepseek-ai/dsh-im-bundle',
+  'packages/experimental/im-session-commands': '@deepseek-ai/dsh-im-session-commands',
+  'packages/experimental/im-telegram-store': '@deepseek-ai/dsh-im-telegram-store',
+  'packages/experimental/speech-to-text-deepseek': '@deepseek-ai/dsh-speech-to-text-deepseek',
+  'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
+  'packages/experimental/client-ui-connectors': '@deepseek-ai/dsh-client-ui-connectors',
+  'packages/experimental/client-ui-environment': '@deepseek-ai/dsh-client-ui-environment',
+  'packages/experimental/text-to-speech': '@deepseek-ai/dsh-text-to-speech',
+  'packages/experimental/text-to-speech-deepseek': '@deepseek-ai/dsh-text-to-speech-deepseek',
+  'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',
+  'packages/experimental/client-ui-read-aloud': '@deepseek-ai/dsh-client-ui-read-aloud',
+  'packages/experimental/read-aloud-bundle': '@deepseek-ai/dsh-read-aloud-bundle',
+  'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
+  'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
 } satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
@@ -51,7 +77,6 @@ export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[]
   'packages/experimental/computer-use-cua-driver-mcp',
   'packages/experimental/computer-use-cua-driver-native',
   'packages/experimental/cot-translation-bundle',
-  'packages/experimental/cua-macos',
   'packages/experimental/forge',
   'packages/experimental/forge-bundle',
   'packages/experimental/forge-github',
@@ -61,7 +86,6 @@ export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[]
   'packages/experimental/liveshare',
   'packages/experimental/liveshare-protocol',
   'packages/experimental/plugin-market-bundle',
-  'packages/experimental/ptc-runtime-python',
   'packages/experimental/ralph-bundle',
   'packages/experimental/session-inspector',
   'packages/experimental/session-search',

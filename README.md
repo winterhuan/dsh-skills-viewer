@@ -8,7 +8,7 @@ Install **one bundle**, `@winterhuan/dsh-skill-viewer`. It includes the client `
 
 ## Install
 
-For DSH `0.2.2-rc.5`, add `https://winterhuan.github.io/dsh-creative/index.json` in Plugins → Discover and install Skill viewer. Or install the prebuilt release:
+For DSH `0.2.3-alpha.4`, add `https://winterhuan.github.io/dsh-creative/index.json` in Plugins → Discover and install Skill viewer. Or install the prebuilt release:
 
 ```sh
 dsh plugin --profile web add 'git+https://github.com/winterhuan/dsh-skills-viewer.git#v0.1.10&path:/plugin'

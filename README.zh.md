@@ -8,7 +8,7 @@
 
 ## 安装
 
-在 DSH `0.2.2-rc.5` 的「插件 → 发现」添加 `https://winterhuan.github.io/dsh-creative/index.json`，安装技能查看器。也可以安装预构建版本：
+在 DSH `0.2.3-alpha.4` 的「插件 → 发现」添加 `https://winterhuan.github.io/dsh-creative/index.json`，安装技能查看器。也可以安装预构建版本：
 
 ```sh
 dsh plugin --profile web add 'git+https://github.com/winterhuan/dsh-skills-viewer.git#v0.1.10&path:/plugin'

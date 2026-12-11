@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Input, IconLoadingOutlineRegular, MarkdownText, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Input, IconLoadingOutlineRegular, MarkdownText, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SkillViewerGetValue } from '@winterhuan/dsh-skill-viewer/types'
 import type { SkillViewerReferenceState, SkillViewerState } from './controller.ts'
