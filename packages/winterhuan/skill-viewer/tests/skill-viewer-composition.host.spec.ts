@@ -5,12 +5,26 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { ArraySessionData, SessionDataService, type ReadonlySessionData, type SessionData, type SessionDataCreateOptions, type SessionDataReadOptions, type SessionDataWriteOptions } from '@deepseek-ai/dsh-session-data'
+import { checkSessionLog, type SessionHeader } from '@deepseek-ai/dsh-session'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import * as SkillFilesystem from '@deepseek-ai/dsh-skill-filesystem'
 import { SkillViewerCatalog } from '../src/index.ts'
+
+class TestSessionDataService extends SessionDataService {
+  protected override async createData(header: SessionHeader, options: SessionDataCreateOptions): Promise<SessionData> {
+    return new ArraySessionData(checkSessionLog(header.id, header, options.seed, options.inheritedEventCount, 'snapshot'), this)
+  }
+
+  open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>
+  open(id: SessionId, options: SessionDataReadOptions): Promise<ReadonlySessionData>
+  open(id: SessionId): Promise<ReadonlySessionData> {
+    return Promise.reject(new Error(`Unexpected open for ${id}`))
+  }
+}
 
 let root: string | undefined
 let ctx: Context | undefined
@@ -61,6 +75,7 @@ describe('skill-viewer real composition', () => {
     const sessionId = SessionId('composed-viewer')
 
     ctx = new Context()
+    await ctx.plugin(TestSessionDataService)
     await ctx.plugin(SessionStore)
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)

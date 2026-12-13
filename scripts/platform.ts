@@ -1,4 +1,4 @@
-// Copied from deepseek-harness dsh-v0.2.3-alpha.4.
+// Copied from deepseek-harness dsh-v0.3.0-rc.1.
 /**
  * Shared browser platform modules. Shell seeding and client bundle externals
  * consume these lists so their module identities cannot drift.

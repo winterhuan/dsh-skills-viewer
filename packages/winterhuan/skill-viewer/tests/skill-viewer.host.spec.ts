@@ -1,8 +1,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { buildSessionHeader, checkSessionLog, SESSION_FORMAT_VERSION, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { buildSessionHeader, checkSessionLog, SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, type SessionHeader } from '@deepseek-ai/dsh-session'
+import { ArraySessionData, SessionDataService, type ReadonlySessionData, type SessionData, type SessionDataCreateOptions, type SessionDataReadOptions, type SessionDataWriteOptions } from '@deepseek-ai/dsh-session-data'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
@@ -47,9 +47,21 @@ function observation(
   return lease()
 }
 
+class TestSessionDataService extends SessionDataService {
+  protected override async createData(header: SessionHeader, options: SessionDataCreateOptions): Promise<SessionData> {
+    return new ArraySessionData(checkSessionLog(header.id, header, options.seed, options.inheritedEventCount, 'snapshot'), this)
+  }
+
+  open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>
+  open(id: SessionId, options: SessionDataReadOptions): Promise<ReadonlySessionData>
+  open(id: SessionId): Promise<ReadonlySessionData> {
+    return Promise.reject(new Error(`Unexpected open for ${id}`))
+  }
+}
+
 function createLiveSession(ctx: Context, sessionId: SessionId, cwd: string) {
   const log = checkSessionLog(sessionId, buildSessionHeader(sessionId, { cwd }), undefined, undefined, 'snapshot')
-  const session = ctx.sessions.prepare(new ArraySessionData(log), { mode: 'create' })
+  const session = ctx.sessions.prepare(new ArraySessionData(log, ctx.sessionData), { mode: 'create' })
   ctx.sessions.enter(session)
   ctx.sessions.announce(session)
   return session
@@ -57,6 +69,7 @@ function createLiveSession(ctx: Context, sessionId: SessionId, cwd: string) {
 
 async function context(): Promise<Context> {
   const ctx = new Context()
+  await ctx.plugin(TestSessionDataService)
   await ctx.plugin(SessionStore)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
