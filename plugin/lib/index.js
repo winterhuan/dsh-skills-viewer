@@ -1,5 +1,5 @@
 import { constants } from "node:buffer";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import z from "@deepseek-ai/schemastery";
 import { SessionQueryError } from "@deepseek-ai/dsh-session-query";
 import { isSkillName, isUserInvocable } from "@deepseek-ai/dsh-skill";
@@ -31,12 +31,22 @@ async function listReferences(directory, maxEntries, signal) {
 	let root;
 	try {
 		root = await realpath(directory);
+		if (!(await stat(root)).isDirectory()) throw Object.assign(/* @__PURE__ */ new Error("Skill resource is not a directory"), { code: "ENOTDIR" });
 	} catch (error) {
-		if (missing(error)) return {
+		if (!missing(error)) throw error;
+		if (process.platform === "win32") for (let path = dirname(directory); path !== dirname(path); path = dirname(path)) {
+			signal.throwIfAborted();
+			try {
+				if ((await stat(path)).isDirectory()) break;
+				throw Object.assign(/* @__PURE__ */ new Error("Skill resource parent is not a directory"), { code: "ENOTDIR" });
+			} catch (parentError) {
+				if (!missing(parentError)) throw parentError;
+			}
+		}
+		return {
 			files: [],
 			truncated: false
 		};
-		throw error;
 	}
 	const pending = ["references"];
 	const files = [];

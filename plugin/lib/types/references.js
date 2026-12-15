@@ -1,7 +1,7 @@
 /** Bounded local reference discovery and text reads under a provider-selected skill directory. */
 import { constants } from 'node:fs';
 import { lstat, open, opendir, realpath, stat } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol';
 function missing(error) {
     return error?.code === 'ENOENT';
@@ -28,11 +28,29 @@ export async function listReferences(directory, maxEntries, signal) {
     let root;
     try {
         root = await realpath(directory);
+        if (!(await stat(root)).isDirectory()) {
+            throw Object.assign(new Error('Skill resource is not a directory'), { code: 'ENOTDIR' });
+        }
     }
     catch (error) {
-        if (missing(error))
-            return { files: [], truncated: false };
-        throw error;
+        if (!missing(error))
+            throw error;
+        // Windows reports ENOENT even when an intermediate component is a file.
+        if (process.platform === 'win32') {
+            for (let path = dirname(directory); path !== dirname(path); path = dirname(path)) {
+                signal.throwIfAborted();
+                try {
+                    if ((await stat(path)).isDirectory())
+                        break;
+                    throw Object.assign(new Error('Skill resource parent is not a directory'), { code: 'ENOTDIR' });
+                }
+                catch (parentError) {
+                    if (!missing(parentError))
+                        throw parentError;
+                }
+            }
+        }
+        return { files: [], truncated: false };
     }
     const pending = ['references'];
     const files = [];

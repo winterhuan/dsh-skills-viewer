@@ -1,4 +1,4 @@
-// Copied from deepseek-harness dsh-v0.3.0-rc.1; local paths and helpers are adapted.
+// Copied from deepseek-harness dsh-v0.3.0-rc.2; local paths and helpers are adapted.
 /**
  * Shared tsdown preset for UI plugin client bundles. Emits a closure-factory
  * artifact: the bundle calls window.__ModuleLoader__.load({id, factory, meta})

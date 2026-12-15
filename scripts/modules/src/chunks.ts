@@ -1,4 +1,4 @@
-// Copied from deepseek-harness dsh-v0.3.0-rc.1.
+// Copied from deepseek-harness dsh-v0.3.0-rc.2.
 /**
  * Package-local chunk file names shared by the client build preset, the Host
  * chunk route, the browser module system, the publication closure check, and
