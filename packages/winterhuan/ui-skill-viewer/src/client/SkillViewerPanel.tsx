@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Input, IconLoadingOutlineRegular, MarkdownText, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconLoadingOutlineRegular, IconSkillOutlineRegular, Input, MarkdownText, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SkillViewerGetValue } from '@winterhuan/dsh-skill-viewer/types'
 import type { SkillViewerReferenceState, SkillViewerState } from './controller.ts'
@@ -29,6 +29,19 @@ function resourceLine(value: NonNullable<SkillViewerGetValue['resourceBase']>): 
   return value.description
 }
 
+type SkillFilter = 'all' | 'model' | 'user'
+
+function filterSkills(skills: SkillViewerState['skills'], filter: SkillFilter): SkillViewerState['skills'] {
+  if (filter === 'model') return skills.filter(skill => skill.modelInvocable)
+  if (filter === 'user') return skills.filter(skill => !skill.modelInvocable)
+  return skills
+}
+
+function mergeSelectedPath(paths: readonly string[], selected: string | undefined): string[] {
+  if (selected === undefined || paths.includes(selected)) return [...paths]
+  return [selected, ...paths]
+}
+
 /**
  * Render one list row: name, badges, description, and source metadata.
  * @param props - row entry plus selection callback and copy.
@@ -48,14 +61,38 @@ function SkillRow({ name, description, modelInvocable, source, provider, selecte
     <li key={name} className={css.row}>
       <button type="button" className={css.rowButton} aria-current={selected ? 'true' : undefined} onClick={() => { onSelect(name) }}>
         <span className={css.rowTitle}>
+          <IconSkillOutlineRegular className={css.rowIcon} size={14} aria-hidden="true" />
           <code className={css.name}>{name}</code>
-          {modelInvocable ? null : <span className={css.badge}>{t('row.userOnly')}</span>}
+          <span className={css.badge}>{t(modelInvocable ? 'row.model' : 'row.userOnly')}</span>
         </span>
         <span className={css.description}>{description}</span>
         <span className={css.meta}>{`${source} · ${provider}`}</span>
       </button>
     </li>
   )
+}
+
+function SkillFilterButton({ value, active, label, onSelect }: {
+  value: SkillFilter
+  active: boolean
+  label: string
+  onSelect: (value: SkillFilter) => void
+}): ReactNode {
+  return <button type="button" className={`${css.filterButton} ${active ? css.filterButtonActive : ''}`} aria-pressed={active} onClick={() => { onSelect(value) }}>{label}</button>
+}
+
+function CatalogSkeleton(): ReactNode {
+  return <div className={css.skeletonList} aria-hidden="true">
+    {[0, 1, 2].map(item => <div key={item} className={css.skeletonCard}><span className={css.skeletonLineShort} /><span className={css.skeletonLine} /><span className={css.skeletonLineMeta} /></div>)}
+  </div>
+}
+
+function DetailSkeleton(): ReactNode {
+  return <div className={css.skeletonDetail} aria-hidden="true">
+    <span className={css.skeletonLineDetail} />
+    <span className={css.skeletonLineDetailShort} />
+    <div className={css.skeletonBlock} />
+  </div>
 }
 
 /**
@@ -65,7 +102,9 @@ function SkillRow({ name, description, modelInvocable, source, provider, selecte
  */
 export function SkillViewerPanel({ state, t, onQuery, onRetry, onSelect, onBack, onReference }: SkillViewerPanelProps): ReactNode {
   const detail = state.detail
-  const matches = searchSkills(state.skills, state.query)
+  const [filter, setFilter] = useState<SkillFilter>('all')
+  const filteredSkills = filterSkills(state.skills, filter)
+  const matches = searchSkills(filteredSkills, state.query)
   return (
     <div className={css.panel} data-detail={detail !== null || undefined}>
       <div className={css.catalog}>
@@ -84,11 +123,16 @@ export function SkillViewerPanel({ state, t, onQuery, onRetry, onSelect, onBack,
               {state.query ? <button type="button" className={css.textButton} onClick={() => { onQuery('') }}>{t('search.clear')}</button> : null}
               <button type="button" className={css.textButton} disabled={state.status === 'loading'} onClick={onRetry}>{t('list.refresh')}</button>
             </div>
+            <div className={css.filterBar} role="group" aria-label={t('filter.label')}>
+              <SkillFilterButton value="all" active={filter === 'all'} label={t('filter.all')} onSelect={setFilter} />
+              <SkillFilterButton value="model" active={filter === 'model'} label={t('filter.model')} onSelect={setFilter} />
+              <SkillFilterButton value="user" active={filter === 'user'} label={t('filter.user')} onSelect={setFilter} />
+            </div>
           </div>
         ) : null}
         <div className={css.catalogScroll}>
           {state.status === 'idle' || state.status === 'loading' ? (
-            <div className={css.loading} role="status" aria-label={t('list.loading')}><IconLoadingOutlineRegular className={css.spinner} /></div>
+            state.skills.length === 0 ? <div className={css.loading} role="status" aria-label={t('list.loading')}><CatalogSkeleton /></div> : null
           ) : null}
           {state.status === 'error' ? (
             <div className={css.errorBlock} role="alert">
@@ -137,8 +181,9 @@ export function SkillViewerPanel({ state, t, onQuery, onRetry, onSelect, onBack,
                 {t(state.reference === null ? 'detail.back' : 'reference.back')}
               </button>
               <h2 className={css.detailName}><code>{detail.name}</code></h2>
+              {detail.status === 'ready' && detail.value !== null ? <span className={css.detailBadge}>{t(detail.value.modelInvocable ? 'row.model' : 'row.userOnly')}</span> : null}
             </div>
-            {detail.status === 'loading' ? <div className={css.loading} role="status" aria-label={t('detail.loading')}><IconLoadingOutlineRegular className={css.spinner} /></div> : null}
+            {detail.status === 'loading' ? <div className={css.loading} role="status" aria-label={t('detail.loading')}><DetailSkeleton /></div> : null}
             {detail.status === 'error' ? (
               <div className={css.readerStatus} role="alert">
                 <p className={css.error}>{`${t('detail.error')}：${detail.error ?? t('error.unknown')}`}</p>
@@ -175,6 +220,7 @@ function SkillDetail({ value, reference, onReference, t }: {
   useEffect(() => { if (scroll.current !== null) scroll.current.scrollTop = 0 }, [reference?.path])
   const files = value.references?.files ?? []
   const matches = files.filter(path => path.toLowerCase().includes(fileQuery.trim().toLowerCase()))
+  const visibleFiles = mergeSelectedPath(matches, reference?.path)
   const markdown = reference === null || /\.(md|markdown)$/i.test(reference.path)
   const content = reference === null ? value.content : reference.value?.content ?? ''
   const activeMode = markdown ? mode : 'source'
@@ -219,14 +265,20 @@ function SkillDetail({ value, reference, onReference, t }: {
               <div className={css.referenceFields}>
                 <Input className={css.searchInput as string} aria-label={t('reference.search')} placeholder={t('reference.search')}
                   value={fileQuery} onChange={event => { setFileQuery(event.target.value) }} />
-                <label className={css.referenceLabel}>
-                  <span>{t('reference.label')}</span>
-                  <select className={css.referenceSelect} value={reference?.path ?? ''} onChange={(event) => { onReference(event.target.value) }}>
-                    <option value="">{t('reference.instructions')}</option>
-                    {reference !== null && !matches.includes(reference.path) ? <option value={reference.path}>{reference.path}</option> : null}
-                    {matches.map(path => <option key={path} value={path}>{path}</option>)}
-                  </select>
-                </label>
+                <div className={css.referenceHeader}>
+                  <span className={css.referenceLabel}>{t('reference.label')}</span>
+                  <span className={css.referenceCount}>{t('reference.count', { count: files.length })}</span>
+                </div>
+                <div className={css.referenceList} role="listbox" aria-label={t('reference.label')}>
+                  <button type="button" role="option" className={css.referenceItem} aria-selected={reference === null} onClick={() => { onReference('') }}>
+                    <span className={css.referenceDot} aria-hidden="true" />
+                    <span>{t('reference.instructions')}</span>
+                  </button>
+                  {visibleFiles.map(path => <button key={path} type="button" role="option" className={css.referenceItem} aria-selected={reference?.path === path} onClick={() => { onReference(path) }}>
+                    <span className={css.referenceDot} aria-hidden="true" />
+                    <code>{path}</code>
+                  </button>)}
+                </div>
                 {matches.length === 0 ? <p className={css.hint}>{t('reference.noResults')}</p> : null}
               </div>
             )}

@@ -54,6 +54,36 @@
   color: var(--dsw-alias-label-secondary);
 }
 
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.summaryItem {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 92px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-muted);
+  padding: 7px 10px;
+}
+
+.summaryItem strong {
+  color: var(--dsw-alias-label-primary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.summaryItem span {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
 .close {
   flex: none;
   width: 36px;

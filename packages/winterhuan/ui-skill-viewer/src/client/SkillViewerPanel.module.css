@@ -37,6 +37,40 @@
   flex: 1;
 }
 
+.filterBar {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filterBar::-webkit-scrollbar {
+  display: none;
+}
+
+.filterButton {
+  flex: none;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.filterButton:hover,
+.filterButtonActive {
+  background: var(--dsw-alias-bg-muted);
+  color: var(--dsw-alias-label-primary);
+}
+
+.filterButtonActive {
+  border-color: var(--dsw-alias-label-primary);
+}
+
 .textButton {
   padding: 4px 0;
   border: 0;
@@ -63,6 +97,49 @@
   min-height: 96px;
   color: var(--dsw-alias-label-secondary);
 }
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.skeletonCard,
+.skeletonDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  padding: 14px;
+}
+
+.skeletonLineShort,
+.skeletonLine,
+.skeletonLineMeta,
+.skeletonLineDetail,
+.skeletonLineDetailShort,
+.skeletonBlock {
+  display: block;
+  border-radius: 4px;
+  background: var(--dsw-alias-bg-muted);
+}
+
+.skeletonLineShort { width: 45%; height: 14px; }
+.skeletonLine { width: 88%; height: 12px; }
+.skeletonLineMeta { width: 58%; height: 10px; }
+
+.skeletonDetail {
+  border: 0;
+  background: transparent;
+  padding: 24px;
+}
+
+.skeletonLineDetail { width: 70%; height: 18px; }
+.skeletonLineDetailShort { width: 40%; height: 12px; }
+.skeletonBlock { width: 100%; height: 180px; }
 
 .spinner {
   animation: spin 1s linear infinite;
@@ -200,6 +277,8 @@
 
 .rowButton:focus-visible,
 .textButton:focus-visible,
+.filterButton:focus-visible,
+.referenceItem:focus-visible,
 .referenceSelect:focus-visible,
 .metadataHeading:focus-visible {
   outline: 2px solid var(--dsw-alias-label-primary);
@@ -210,6 +289,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.rowIcon {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
 }
 
 .name {
@@ -226,6 +310,15 @@
   padding: 1px 6px;
   border-radius: 999px;
   corner-shape: round;
+}
+
+.detailBadge {
+  flex: none;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  padding: 2px 7px;
 }
 
 .description {
@@ -309,11 +402,22 @@
 }
 
 .referenceLabel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   font-size: 12px;
   color: var(--dsw-alias-label-secondary);
+  font-weight: 500;
+}
+
+.referenceHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.referenceCount {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
 }
 
 .referenceSelect {
@@ -326,6 +430,60 @@
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
   font-size: 13px;
+}
+
+.referenceList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 168px;
+  margin-top: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+  --dsh-scrollbar-track-margin: 4px;
+}
+
+.referenceItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  border: 0.5px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 8px;
+  text-align: start;
+}
+
+.referenceItem:hover,
+.referenceItem[aria-selected='true'] {
+  border-color: var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-muted);
+  color: var(--dsw-alias-label-primary);
+}
+
+.referenceItem code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referenceDot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dsw-alias-border-l1);
+}
+
+.referenceItem[aria-selected='true'] .referenceDot {
+  background: var(--dsw-alias-label-primary);
 }
 
 .metaList {

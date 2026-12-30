@@ -32,6 +32,9 @@ export function SkillViewerAction({
 }: SkillViewerActionProps): ReactNode {
   const state = useViewer(viewer => viewer)
   const action = useRef<HTMLButtonElement>(null)
+  const total = state.skills.length
+  const modelInvocable = state.skills.filter(skill => skill.modelInvocable).length
+  const userOnly = total - modelInvocable
   useEffect(() => {
     if (!state.open) return
     return () => { action.current?.focus() }
@@ -61,6 +64,13 @@ export function SkillViewerAction({
           <div>
             <h2 className={css.title}>{t('panel.title')}</h2>
             <p className={css.description}>{t('panel.description')}</p>
+            {state.scoped && (state.status === 'ready' || total > 0) ? (
+              <div className={css.summary} aria-label={t('summary.label')}>
+                <div className={css.summaryItem}><strong>{total}</strong><span>{t('summary.total')}</span></div>
+                <div className={css.summaryItem}><strong>{modelInvocable}</strong><span>{t('summary.model')}</span></div>
+                <div className={css.summaryItem}><strong>{userOnly}</strong><span>{t('summary.user')}</span></div>
+              </div>
+            ) : null}
           </div>
           <Button
             className={css.close}

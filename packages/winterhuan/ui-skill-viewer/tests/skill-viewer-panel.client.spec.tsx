@@ -135,7 +135,7 @@ describe('SkillViewerPanel list views', () => {
   it('badges a skill hidden from the model', () => {
     renderPanel({ skills: [entry({ name: 'manual-only', modelInvocable: false })] })
 
-    expect(screen.getByText(zh['row.userOnly'])).toBeDefined()
+    expect(screen.getAllByText(zh['row.userOnly']).length).toBeGreaterThanOrEqual(1)
   })
 
   it('filters rows by the query', () => {
@@ -200,10 +200,10 @@ describe('SkillViewerPanel detail views', () => {
     })
     fireEvent.change(screen.getByRole('textbox', { name: zh['reference.search'] }), { target: { value: 'CHECKS' } })
     expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual([zh['reference.instructions'], 'references/guide.md', 'references/checks.md'])
-    expect(screen.getByRole('combobox')).toHaveProperty('value', 'references/guide.md')
+    expect(screen.getByRole('option', { name: 'references/guide.md' }).getAttribute('aria-selected')).toBe('true')
     fireEvent.change(screen.getByRole('textbox', { name: zh['reference.search'] }), { target: { value: 'absent' } })
     expect(screen.getByText(zh['reference.noResults'])).toBeDefined()
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('option', { name: zh['reference.instructions'] }))
     expect(onReference).toHaveBeenCalledWith('')
   })
 
@@ -221,7 +221,7 @@ describe('SkillViewerPanel detail views', () => {
   ])('explains unavailable, empty, and incomplete reference listings: $message', ({ references, message }) => {
     renderPanel({ detail: { name: 'review', status: 'ready', value: detail({ references }), error: null } })
     expect(screen.getByText(message)).toBeDefined()
-    expect(screen.queryByRole('combobox', { name: zh['reference.label'] })).toBeNull()
+    expect(screen.queryByRole('listbox', { name: zh['reference.label'] })).toBeNull()
     if (references?.truncated === true) expect(screen.queryByText(zh['reference.empty'])).toBeNull()
   })
 
@@ -251,7 +251,7 @@ describe('SkillViewerPanel detail views', () => {
     })
     expect(screen.getByText('Reference preview')).toBeDefined()
     expect(screen.getByText(zh['reference.truncated'])).toBeDefined()
-    fireEvent.change(screen.getByRole('combobox', { name: zh['reference.label'] }), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('option', { name: zh['reference.instructions'] }))
     expect(onReference).toHaveBeenCalledWith('')
     expect(screen.getByRole('button', { name: zh['reference.back'] })).toBeDefined()
   })
@@ -425,7 +425,7 @@ describe('SkillViewerAction', () => {
     expect(await screen.findByText(zh['detail.back'])).toBeDefined()
     expect(calls.some(call => call.method === 'get')).toBe(true)
 
-    fireEvent.change(await screen.findByRole('combobox', { name: zh['reference.label'] }), { target: { value: 'references/guide.md' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'references/guide.md' }))
     expect(await screen.findByRole('heading', { name: 'Guide' })).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: zh['reference.back'] }))
     expect(await screen.findByRole('heading', { name: 'Review' })).toBeDefined()
