@@ -165,7 +165,7 @@ describe('SkillViewerCatalog listDetails', () => {
     const sessionId = SessionId('live-viewer')
     const session = createLiveSession(ctx, sessionId, '/live/project')
     const agent = { id: sessionId, session, status: 'idle', ctx } as Agent
-    ctx.agents.register(agent)
+    ctx.effect(() => ctx.agents.enter(agent))
     ctx.provide('sessionQuery', {
       observeSession: () => Promise.resolve(observation(sessionId, { cwd: '/live/project' })),
     } as never)
@@ -190,7 +190,7 @@ describe('SkillViewerCatalog listDetails', () => {
     const sessionId = SessionId('live-noroster')
     const session = createLiveSession(ctx, sessionId, '/live/project')
     const agent = { id: sessionId, session, status: 'idle', ctx } as Agent
-    ctx.agents.register(agent)
+    ctx.effect(() => ctx.agents.enter(agent))
     ctx.provide('sessionQuery', {
       observeSession: () => Promise.resolve(observation(sessionId, { cwd: '/live/project' })),
     } as never)

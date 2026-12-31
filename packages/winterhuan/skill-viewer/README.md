@@ -26,10 +26,10 @@ The composer's `skills` Remote namespace keeps serving the slash source. That pa
 <a id="use-this-package"></a>
 ## Use this package
 
-Install the prebuilt release through the [plugin market](https://winterhuan.github.io/dsh-creative/index.json), or use this pinned Git source with DSH `0.3.0-rc.2`:
+Install the prebuilt release through the [plugin market](https://winterhuan.github.io/dsh-creative/index.json), or use this pinned Git source with DSH `0.4.0-rc.2`:
 
 ```sh
-dsh plugin --profile market add 'git+https://github.com/winterhuan/dsh-skills-viewer.git#v0.1.13&path:/plugin'
+dsh plugin --profile market add 'git+https://github.com/winterhuan/dsh-skills-viewer.git#v0.1.14&path:/plugin'
 ```
 
 Replace `market` with the name of your existing DSH profile.

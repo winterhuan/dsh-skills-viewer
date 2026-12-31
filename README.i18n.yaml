@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /dsh-skills-viewer:
-  en: d7ac072dffdb7e80
-  zh: 18b4799d8102ba11
+  en: 946d3d9ff5409c2f
+  zh: 21e1c399764a988a
 /dsh-skills-viewer/install:
-  en: 9fc9a958be02c922
-  zh: f39acdfddca42be2
+  en: cd4356874e2c176a
+  zh: 1c85b7e6a82c3cfe
 /dsh-skills-viewer/development:
   en: 102f034270db68a5
   zh: 6f029259a7844e80

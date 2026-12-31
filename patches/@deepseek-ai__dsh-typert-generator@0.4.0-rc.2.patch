@@ -1,8 +1,8 @@
-diff --git a/lib/types/analyzer.js b/lib/types/analyzer.js
-index e163a91fc21fe0584af72dd18bd4e63ca022cdf7..f74d2ad7c32e95ee8c8133f66f30e7fa65dc8bf7 100644
---- a/lib/types/analyzer.js
-+++ b/lib/types/analyzer.js
-@@ -1798,6 +1798,9 @@ class FaceAnalyzer {
+diff --git a/lib/types/compiler/analyzer.js b/lib/types/compiler/analyzer.js
+index 5fbd72790f7cfc6d87334bc261e576b9dae70644..cb837a3ee2fa1dc827e38a48ceb54a5a808b8485 100644
+--- a/lib/types/compiler/analyzer.js
++++ b/lib/types/compiler/analyzer.js
+@@ -1947,6 +1947,9 @@ class FaceAnalyzer {
          const registration = this.registrationForFile(declaration.getSourceFile().fileName);
          if (registration?.name === '@deepseek-ai/dsh-typert-protocol')
              return true;
